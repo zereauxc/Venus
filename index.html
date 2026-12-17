@@ -116,7 +116,7 @@ const CONFIG = {
   finale:{title:"Bonded for Life",unlock:"2027-01-01",   // 1000 XP, locked until Jan 1
     paragraphs:["(Your long final letter goes here.)"],
     prize:{title:"A hand-painted Zereaux piece, designed with you",text:"You reached 1000 XP. You pick the piece, the theme and the colors, and I paint it just for you."}},
-  xmas:{on:true,gifts:true,from:25,to:31,   // on:true = Christmas theme Dec 25-31; gifts:true shows the "Under the Tree" card (needs gifts.html in the repo)
+  xmas:{on:true,gifts:true,from:17,to:31,   // on:true = Christmas theme Dec 25-31; gifts:true shows the "Under the Tree" card (needs gifts.html in the repo)
     banner:"I wrapped up a little world just for you. Poke it.",
     sub:"a gift, wrapped in snow. poke it."},
   encounterMon: "Venus",           // "A wild ___ appeared!"
@@ -200,7 +200,7 @@ function render(){
   lily(Math.min(1,S.xp/ROOMS[ROOMS.length-1].at));
   $("hint").textContent=next?(S.xp===0?"poke the sigil":(next.at-S.xp)+" more until something wakes up…"):"everything is awake. for now.";
   const host=$("rooms");host.innerHTML="";
-  if(IS_XMAS&&CONFIG.xmas.gifts){const xs=document.createElement('section');xs.id='xmas';xs.innerHTML='<h2>Under the Tree</h2><p style="text-align:center">Something is waiting under the tree.</p><p style="text-align:center"><a class="door" href="gifts.html">Go look</a></p>';host.appendChild(xs);}
+  if(IS_XMAS&&CONFIG.xmas.gifts&&(XPREV||NOW.getDate()>=25)){const xs=document.createElement('section');xs.id='xmas';xs.innerHTML='<h2>Under the Tree</h2><p style="text-align:center">Something is waiting under the tree.</p><p style="text-align:center"><a class="door" href="gifts.html">Go look</a></p>';host.appendChild(xs);}
   if(CONFIG.daily&&dk()>=CONFIG.daily.start){const d=dayInfo(),ds=document.createElement("section");ds.id="daily";ds.innerHTML=d.claimed?`<h2>Daily bonus</h2><p style="text-align:center">Claimed ✓ Come back after 6am for +${Math.min(20+5*d.streak,50)} XP</p>`:`<h2>Daily bonus</h2><p style="text-align:center">Day ${d.streak} · +${d.xp} XP</p><p style="text-align:center"><button class="pl" data-claim>Claim</button></p>`;host.appendChild(ds);}
   ROOMS.forEach(r=>{
     const s=document.createElement("section");
@@ -271,6 +271,35 @@ $("rooms").addEventListener("click",e=>{const t=e.target;
   const m=t.closest(".mc");if(m){flipG(+m.dataset.k);return;}
   if(t.closest("#mnext")){G.L=S.mg||0;dealG();drawGame();}
 });
+
+/* ===== daily Christmas mini-game (Dec 17-24, one per day, +15 XP) ===== */
+const g1=(b,w)=>{let n=0,t=18;b.innerHTML='<p id="gs">0/10</p><div id="gg" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div>';
+ const c=[...Array(9)].map(()=>{const x=document.createElement("button");x.className="mc";x.onclick=()=>{if(x.textContent){x.textContent="";$("gs").textContent=++n+"/10";if(n>=10){clearInterval(iv);w();}}};$("gg").append(x);return x;});
+ const iv=setInterval(()=>{c.forEach(x=>x.textContent="");c[Math.random()*9|0].textContent="🎁";if(--t<0){clearInterval(iv);b.innerHTML='<p>Too slow!</p><button class="pl" onclick="tgPlay()">Retry</button>';}},900);};
+const g2=(b,w)=>{let r=0;const P=[["❄","❅"],["🎄","🌲"],["⭐","🌟"],["🎁","📦"],["🔔","🛎️"]];
+ (function go(){if(r>=5)return w();const[a,o]=P[r],k=Math.random()*16|0;b.innerHTML=`<p>Find the odd one (${r+1}/5)</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">`+[...Array(16)].map((_,i)=>`<button class="mc" data-o="${i===k?1:0}">${i===k?o:a}</button>`).join("")+"</div>";
+  b.querySelectorAll(".mc").forEach(x=>x.onclick=()=>{if(x.dataset.o==="1"){r++;go();}else x.style.opacity=.3;});})();};
+const g3=(b,w)=>{const Q=[["Which reindeer has a glowing red nose?",["Rudolph","Dasher","Comet"],0],["What do you hang by the fireplace?",["Hats","Stockings","Wreaths"],1],["Where does Santa live?",["The North Pole","The Sahara","Antarctica"],0]];let q=0;
+ (function go(){if(q>=3)return w();const[t,o,a]=Q[q];b.innerHTML=`<p>${t}</p>`+o.map((x,i)=>`<button class="pl" data-i="${i}">${x}</button>`).join("");b.querySelectorAll("button").forEach(x=>x.onclick=()=>{if(+x.dataset.i===a){q++;go();}else x.style.opacity=.3;});})();};
+const g4=(b,w)=>{const W=["SNOWMAN","REINDEER","MISTLETOE"];let i=0;
+ (function go(){if(i>=3)return w();const s=W[i].split("").sort(()=>Math.random()-.5).join("");b.innerHTML=`<p>Unscramble: <b>${s}</b></p><input id="wi" style="font:inherit;width:60%"> <button class="pl" id="wk">Go</button>`;$("wk").onclick=()=>{if($("wi").value.trim().toUpperCase()===W[i]){i++;go();}else $("wi").style.borderColor="red";};})();};
+const g5=(b,w)=>{b.innerHTML='<button class="pl" id="rb" style="width:100%;padding:30px">Wait for green…</button><p id="rm" style="text-align:center">Tap when it turns green. Beat 500ms.</p>';const r=$("rb");let t0=0;const to=setTimeout(()=>{r.style.background="#2f9e63";r.textContent="TAP!";t0=Date.now();},1500+Math.random()*2500);
+ r.onclick=()=>{if(!t0){clearTimeout(to);$("rm").textContent="Too early! Retrying…";setTimeout(()=>g5(b,w),1200);return;}const d=Date.now()-t0;if(d<500)w();else{$("rm").textContent=d+"ms. Too slow, retrying…";setTimeout(()=>g5(b,w),1200);}};};
+const g6=(b,w)=>{const C=["#c8102e","#2f9e63","#e8c26a","#6b2fb0"],s=[...Array(5)].map(()=>Math.random()*4|0);let p=0,ok=false;
+ b.innerHTML='<p id="sm" style="text-align:center">Watch…</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+C.map((c,i)=>`<button class="mc" data-i="${i}" style="background:${c};aspect-ratio:2/1;opacity:.45"></button>`).join("")+"</div>";
+ const B=b.querySelectorAll(".mc"),fl=i=>{B[i].style.opacity=1;setTimeout(()=>B[i].style.opacity=.45,350);};
+ s.forEach((v,k)=>setTimeout(()=>fl(v),700*(k+1)));setTimeout(()=>{ok=true;$("sm").textContent="Your turn!";},700*s.length+500);
+ B.forEach(x=>x.onclick=()=>{if(!ok)return;const i=+x.dataset.i;fl(i);if(i===s[p]){if(++p===s.length)w();}else{ok=false;$("sm").textContent="Oops! Restarting…";setTimeout(()=>g6(b,w),1200);}});};
+const g7=(b,w)=>{const n=1+Math.random()*50|0;let t=6;b.innerHTML='<p id="hm">Guess my number (1-50). 6 tries.</p><input id="hi" type="number" style="font:inherit;width:40%"> <button class="pl" id="hk">Guess</button>';
+ $("hk").onclick=()=>{const v=+$("hi").value;if(v===n)return w();t--;$("hm").textContent=(v<n?"Higher":"Lower")+"! "+t+" tries left.";if(t<=0){$("hm").textContent="It was "+n+". New number!";setTimeout(()=>g7(b,w),1500);}};};
+const g8=(b,w)=>{let n=0,run=0;b.innerHTML='<button class="pl" id="fb" style="width:100%;padding:30px;font-size:28px">⭐ tap!</button><p id="fm" style="text-align:center">25 taps in 10 seconds.</p>';
+ $("fb").onclick=()=>{if(!run){run=1;setTimeout(()=>{if(run===1){$("fm").textContent=n+" taps. Try again!";setTimeout(()=>g8(b,w),1500);}run=2;},10000);}if(run===1){n++;$("fm").textContent=n+"/25";if(n>=25){run=2;w();}}};};
+const TG={"2026-12-17":["Catch the gifts",g1],"2026-12-18":["Odd one out",g2],"2026-12-19":["Christmas quiz",g3],"2026-12-20":["Word scramble",g4],"2026-12-21":["Quick reflexes",g5],"2026-12-22":["Simon says",g6],"2026-12-23":["Guess the number",g7],"2026-12-24":["Tap frenzy",g8]};
+function tgDraw(){let e=$("tg");if(!e){e=document.createElement("section");e.id="tg";$("rooms").before(e);}const d=TG[dk()];if(!d){e.hidden=true;return;}e.hidden=false;const done=S.tg&&S.tg[dk()];
+ e.innerHTML=`<h2>Today’s game: ${d[0]}</h2><div id="tgb"><p style="text-align:center">${done?"Done today ✓ Play again for fun.":"Win for +15 XP."}</p><p style="text-align:center"><button class="pl" onclick="tgPlay()">Play</button></p></div>`;}
+function tgPlay(){TG[dk()][1]($("tgb"),tgWin);}
+function tgWin(){const k=dk(),first=!(S.tg&&S.tg[k]);S.tg=S.tg||{};S.tg[k]=1;$("tgb").innerHTML='<p class="msg" style="text-align:center">You won!'+(first?" +15 XP":"")+'</p>';if(first)add(15);else save();}
+tgDraw();
 
 const PET='M0 0C-7-8-6-22 0-30C6-22 7-8 0 0Z';
 function lily(p){const a=[-78,-46,-16,16,46,78];let s=`<path d='M30 40Q28 52 30 62' stroke='#2f6b46' stroke-width='2' fill='none'/><path d='M30 54Q18 50 14 42Q24 44 30 54Z' fill='#2f6b46'/><path d='M30 52Q42 48 46 40Q36 42 30 52Z' fill='#2f6b46'/><g transform='translate(30 40)'>`;
