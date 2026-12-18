@@ -78,7 +78,14 @@ const CONFIG={
   from:25,to:31,                 // page opens Dec 25 through Dec 31
   sub:"five gifts, wrapped and waiting.",
   peek:"No peeking. This one is wrapped for later.",
-  win:"You found every pair. Merry Christmas, Venus.",
+  win:"You found every pair. Merry Christmas, Venus. The rest is on its way.",
+  clues:[
+    "Someone is cooking something up for you.",
+    "A whole team is on the way.",
+    "Some of them are about to leave the screen and land on your shelf.",
+    "Every one of them needs a proper home, so who better than you?",
+    "Be ready."
+  ],
   faces:["ゴ","👻","🦇","🎄","🌙"]  // 5 pairs, one per gift
 };
 const $=id=>document.getElementById(id);
@@ -96,7 +103,7 @@ function burst(x,y,n){const c=["#c8102e","#2f9e63","#f0d78c","#ffffff"];
 function snow(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   for(let i=0;i<34;i++){const f=document.createElement("div");f.className="snow";f.textContent=i%2?"❅":"❆";f.style.left=(Math.random()*100)+"vw";f.style.fontSize=(10+Math.random()*14)+"px";f.style.animationDuration=(9+Math.random()*9)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.setProperty("--sx",(Math.random()*90-45)+"px");document.body.appendChild(f);}}
 let tt=null;
-function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200);}
+function toast(m,ms){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms||2200);}
 
 /* tree lights + the five gifts */
 const LP=[[150,70],[130,108],[172,114],[110,150],[150,160],[192,156],[90,210],[128,222],[170,214],[212,226],[150,246]],LC=["#c8102e","#f0d78c","#ffffff","#5ee7ff"];
@@ -105,7 +112,7 @@ const BX=[[20,36,"#c8102e","#f0d78c"],[76,28,"#2f9e63","#f0d78c"],[128,40,"#f0d7
 $("boxes").innerHTML=BX.map((b,i)=>{const x=b[0],h=b[1],y=300-h,w=44;
   return `<g class="box" data-i="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b[2]}" stroke="#00000055"/><rect x="${x+w/2-4}" y="${y}" width="8" height="${h}" fill="${b[3]}"/><rect x="${x}" y="${y+h/2-4}" width="${w}" height="8" fill="${b[3]}"/><circle cx="${x+w/2-6}" cy="${y-3}" r="6" fill="none" stroke="${b[3]}" stroke-width="3"/><circle cx="${x+w/2+6}" cy="${y-3}" r="6" fill="none" stroke="${b[3]}" stroke-width="3"/></g>`;}).join("");
 const boxEl=i=>document.querySelector('.box[data-i="'+i+'"]');
-document.querySelectorAll(".box").forEach(g=>g.onclick=()=>{g.classList.remove("shk");void g.getBoundingClientRect();g.classList.add("shk");toast(CONFIG.peek);});
+document.querySelectorAll(".box").forEach(g=>g.onclick=()=>{g.classList.remove("shk");void g.getBoundingClientRect();g.classList.add("shk");g.classList.contains("lit")?toast(CONFIG.clues[+g.dataset.i],5000):toast(CONFIG.peek);});
 const light=i=>{const g=boxEl(i);if(g)g.classList.add("lit");};
 
 /* surprise level: matching game */
