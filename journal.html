@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Passing Thoughts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a12">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital@0;1&display=swap">
+<style>
+:root{
+  --bg:#0d0a12; --panel:#16111d; --line:#2b2236; --ink:#efe6dc; --dim:#9a8fa8;
+  --rose:#b4476b; --rose-hi:#d4698c; --lily:#efe6dc;
+  --display:'Cormorant Garamond',Georgia,serif; --body:'Lora',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.65;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(ellipse at 50% -10%,#2a1730 0,transparent 55%),var(--bg)}
+main{max-width:640px;margin:0 auto;padding:28px 18px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{font:italic 500 2.1rem/1.1 var(--display);margin:0;letter-spacing:.01em}
+.status{font-size:.78rem;color:var(--dim);display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:#6fae8a}
+.status.off .dot{background:var(--rose-hi)}
+.write{background:var(--panel);border:1px solid var(--line);border-radius:3px 3px 26px 3px;padding:16px}
+.when{font:500 1.05rem var(--display);color:var(--dim);margin:0 0 8px}
+textarea{width:100%;min-height:170px;resize:vertical;background:transparent;border:0;color:var(--ink);font:1.05rem/1.7 var(--body);outline:none}
+textarea::placeholder{color:#6d6279;font-style:italic}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.hint{font-size:.78rem;color:var(--dim)}
+button{font:500 .95rem var(--body);cursor:pointer;border-radius:2px;padding:10px 18px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button:hover{border-color:var(--dim)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--rose-hi);outline-offset:2px}
+button.primary{background:var(--rose);border-color:var(--rose);color:#fff}
+button.primary:hover{background:var(--rose-hi);border-color:var(--rose-hi)}
+button.link{border:0;padding:4px 8px;color:var(--dim);font-size:.82rem}
+button.link:hover{color:var(--ink)}
+button.danger{color:var(--rose-hi)}
+.tools{display:flex;gap:8px;align-items:center;margin:34px 0 10px;flex-wrap:wrap}
+.tools input[type=search]{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:2px;color:var(--ink);padding:9px 12px;font:.95rem var(--body)}
+.day{font:italic 500 1.2rem var(--display);color:var(--dim);margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.entry{padding:12px 0 12px 14px;border-left:2px solid var(--line);margin:0 0 10px}
+.entry:hover{border-left-color:var(--rose)}
+.time{font-size:.76rem;color:var(--dim)}
+.text{white-space:pre-wrap;word-wrap:break-word;margin:2px 0 4px}
+.entry textarea{min-height:120px;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:2px}
+.acts{display:flex;gap:2px;flex-wrap:wrap}
+.empty{color:var(--dim);font-style:italic;text-align:center;padding:36px 10px}
+footer{margin-top:40px;font-size:.78rem;color:var(--dim)}
+footer .tools{margin:6px 0}
+@media (prefers-reduced-motion:no-preference){.entry{transition:border-color .2s}}
+
+#intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:12vh 26px 7vh}
+#intro[hidden],#app[hidden]{display:none}
+.lily{width:76px;height:76px;margin:0 auto 26px;display:block}
+.hello{font:italic 500 clamp(1.9rem,6.5vw,2.8rem)/1.25 var(--display);max-width:15em;margin:0 auto 34px}
+.open{font-size:1.05rem;padding:13px 44px}
+.foot{font-size:.88rem;color:var(--dim);max-width:24em;margin:48px auto 0}
+
+</style>
+</head>
+<body>
+<section id="intro">
+  <div>
+    <svg class="lily" viewBox="0 0 100 100" aria-hidden="true"><g fill="#efe6dc"><path d="M50 14c8 14 8 30 0 46-8-16-8-32 0-46z"/><path d="M50 60C32 52 22 38 20 26c16 4 26 16 30 34z" opacity=".85"/><path d="M50 60c18-8 28-22 30-34-16 4-26 16-30 34z" opacity=".85"/></g><path d="M50 60v26" stroke="#b4476b" stroke-width="3"/></svg>
+    <p class="hello">I know this isn't much but I do hope it helps. 🖤❤️</p>
+    <button class="primary open" id="openBtn">Open</button>
+  </div>
+  <p class="foot">For when times are overwhelming and there's no one to talk to, you can journal here.</p>
+</section>
+<main id="app" hidden>
+  <header>
+    <h1>Passing thoughts</h1>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">Saved on this device</span></div>
+  </header>
+
+  <section class="write">
+    <p class="when" id="now"></p>
+    <textarea id="draft" placeholder="Whatever just crossed your mind…" aria-label="New entry"></textarea>
+    <div class="row">
+      <span class="hint" id="draftHint">Drafts save as you type</span>
+      <button class="primary" id="save">Save entry</button>
+    </div>
+  </section>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search your entries" aria-label="Search entries">
+  </div>
+  <div id="list"></div>
+
+  <footer>
+    <p>Everything stays on this device, in this browser. Back it up now and then.</p>
+    <div class="tools">
+      <button id="export">Download backup</button>
+      <button id="import">Restore from backup</button>
+      <input type="file" id="file" accept="application/json" hidden>
+    </div>
+    <span id="msg" role="status"></span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var KEY='venus_journal_entries_v1', DKEY='venus_journal_draft_v1', DBN='venus_journal', ST='entries';
+  var $=function(id){return document.getElementById(id)};
+  var entries=[], editing=null, confirming=null, db=null;
+
+  function flash(t){$('msg').textContent=t;setTimeout(function(){$('msg').textContent=''},6000)}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function dayLabel(ts){return new Date(ts).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+  function timeLabel(ts){return new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+
+  /* storage: IndexedDB */
+  function openDB(){return new Promise(function(res,rej){
+    if(!window.indexedDB){rej();return}
+    var r=indexedDB.open(DBN,1);
+    r.onupgradeneeded=function(){r.result.createObjectStore(ST,{keyPath:'id'})};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+  })}
+  function tx(mode,fn){return new Promise(function(res,rej){
+    var t=db.transaction(ST,mode),out=fn(t.objectStore(ST));
+    t.oncomplete=function(){res(out&&out.result)};t.onerror=t.onabort=function(){rej(t.error)};
+  })}
+  function put(e){return tx('readwrite',function(s){return s.put(e)}).then(function(){return true},function(){flash('Could not save. Storage may be full.');return false})}
+  function del(id){return tx('readwrite',function(s){return s.delete(id)})}
+
+  function tickNow(){$('now').textContent=dayLabel(Date.now())+', '+timeLabel(Date.now())}
+
+  function render(){
+    var q=$('q').value.trim().toLowerCase();
+    var list=entries.filter(function(e){return !q||(e.text||'').toLowerCase().indexOf(q)>-1})
+      .sort(function(a,b){return b.created-a.created});
+    var out='',last='';
+    if(!list.length)out='<p class="empty">'+(q?'Nothing matches that search.':'No entries yet. Write the first one above.')+'</p>';
+    list.forEach(function(e){
+      var d=dayLabel(e.created);
+      if(d!==last){out+='<h2 class="day">'+esc(d)+'</h2>';last=d}
+      out+='<article class="entry" data-id="'+e.id+'"><div class="time">'+timeLabel(e.created)+(e.edited?' (edited)':'')+'</div>';
+      if(editing===e.id){
+        out+='<textarea id="editBox" aria-label="Edit entry">'+esc(e.text)+'</textarea>'+
+          '<div class="acts"><button class="primary" data-a="saveEdit">Save changes</button><button class="link" data-a="cancel">Cancel</button></div>';
+      }else{
+        out+='<div class="text">'+esc(e.text)+'</div><div class="acts">'+
+          '<button class="link" data-a="edit">Edit</button>'+
+          (confirming===e.id?'<button class="link danger" data-a="del">Yes, delete it</button><button class="link" data-a="cancel">Keep it</button>':'<button class="link" data-a="ask">Delete</button>')+'</div>';
+      }
+      out+='</article>';
+    });
+    $('list').innerHTML=out;
+    if(editing){var b=$('editBox');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}
+  }
+
+  $('list').addEventListener('click',function(ev){
+    var btn=ev.target.closest('button');if(!btn)return;
+    var art=btn.closest('.entry'),id=art.getAttribute('data-id'),a=btn.getAttribute('data-a');
+    var e=entries.filter(function(x){return x.id===id})[0];
+    if(a==='edit'){editing=id;confirming=null}
+    else if(a==='cancel'){editing=null;confirming=null}
+    else if(a==='ask'){confirming=id}
+    else if(a==='del'){entries=entries.filter(function(x){return x.id!==id});confirming=null;del(id)}
+    else if(a==='saveEdit'){var t=$('editBox').value.trim();if(t&&e){e.text=t;e.edited=Date.now();put(e)}editing=null}
+    render();
+  });
+
+  $('save').addEventListener('click',saveNew);
+  $('draft').addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter')saveNew()});
+  function saveNew(){
+    var t=$('draft').value.trim();if(!t){$('draft').focus();return}
+    var e={id:uid(),text:t,created:Date.now()};
+    put(e).then(function(ok){if(!ok)return;
+      entries.push(e);$('draft').value='';
+      try{localStorage.removeItem(DKEY)}catch(x){}
+      $('draftHint').textContent='Saved';render();$('draft').focus();
+    });
+  }
+  $('draft').addEventListener('input',function(){
+    try{localStorage.setItem(DKEY,$('draft').value);$('draftHint').textContent='Draft saved'}catch(e){}
+  });
+  $('q').addEventListener('input',render);
+
+  $('export').addEventListener('click',function(){
+    var blob=new Blob([JSON.stringify({app:'passing-thoughts',exported:Date.now(),entries:entries},null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='journal-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    flash('Backup downloaded.');
+  });
+  $('import').addEventListener('click',function(){$('file').click()});
+  $('file').addEventListener('change',function(){
+    var f=this.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result),inc=Array.isArray(d)?d:d.entries;if(!Array.isArray(inc))throw 0;
+        var have={};entries.forEach(function(e){have[e.id]=1});var n=0,chain=Promise.resolve();
+        inc.forEach(function(e){if(e&&e.id&&e.text&&e.created&&!have[e.id]){n++;var c={id:e.id,text:e.text,created:e.created};if(e.edited)c.edited=e.edited;entries.push(c);chain=chain.then(function(){return put(c)})}});
+        chain.then(function(){render();flash('Restored '+n+' entr'+(n===1?'y':'ies')+'.')});
+      }catch(x){flash('That file is not a journal backup.')}
+    };
+    r.readAsText(f);this.value='';
+  });
+
+  function net(){var on=navigator.onLine;$('status').className='status'+(on?'':' off');
+    $('statusText').textContent=on?'Saved on this device':'Offline. Still saving here.'}
+  window.addEventListener('online',net);window.addEventListener('offline',net);
+
+  $('openBtn').addEventListener('click',function(){
+    $('intro').hidden=true;$('app').hidden=false;window.scrollTo(0,0);$('draft').focus();
+  });
+
+  try{$('draft').value=localStorage.getItem(DKEY)||''}catch(e){}
+  tickNow();setInterval(tickNow,30000);net();
+
+  openDB().then(function(d){db=d;
+    var old=[];try{old=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+    var chain=Promise.resolve();
+    old.forEach(function(e){chain=chain.then(function(){return put(e)})});
+    return chain.then(function(){if(old.length){try{localStorage.removeItem(KEY)}catch(e){}}return tx('readonly',function(s){return s.getAll()})});
+  }).then(function(all){entries=(all||[]).filter(function(e){return e.text});render()},
+    function(){$('list').innerHTML='<p class="empty">This browser is blocking storage, so entries cannot be saved. Try opening the page in a normal (not private) window.</p>'});
+
+  if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()}
+  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>

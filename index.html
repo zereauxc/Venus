@@ -200,6 +200,7 @@ function render(){
   lily(Math.min(1,S.xp/ROOMS[ROOMS.length-1].at));
   $("hint").textContent=next?(S.xp===0?"poke the sigil":(next.at-S.xp)+" more until something wakes up…"):"everything is awake. for now.";
   const host=$("rooms");host.innerHTML="";
+  const js=document.createElement('section');js.id='journal';js.innerHTML='<h2>Journal</h2><p style="text-align:center">A place for passing thoughts. Works even without signal.</p><p style="text-align:center"><a class="door" href="journal/journal.html">Open</a></p>';host.appendChild(js);
   if(IS_XMAS&&CONFIG.xmas.gifts&&(XPREV||NOW.getDate()>=25)){const xs=document.createElement('section');xs.id='xmas';xs.innerHTML='<h2>Under the Tree</h2><p style="text-align:center">Something is waiting under the tree.</p><p style="text-align:center"><a class="door" href="gifts.html">Go look</a></p>';host.appendChild(xs);}
   if(CONFIG.daily&&dk()>=CONFIG.daily.start){const d=dayInfo(),ds=document.createElement("section");ds.id="daily";ds.innerHTML=d.claimed?`<h2>Daily bonus</h2><p style="text-align:center">Claimed ✓ Come back after 6am for +${Math.min(20+5*d.streak,50)} XP</p>`:`<h2>Daily bonus</h2><p style="text-align:center">Day ${d.streak} · +${d.xp} XP</p><p style="text-align:center"><button class="pl" data-claim>Claim</button></p>`;host.appendChild(ds);}
   ROOMS.forEach(r=>{
