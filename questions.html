@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Sixty-Seven Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07040b;--panel:#0f0814;--line:#4a1a33;--ink:#eadff5;--dim:#9a7f9e;--vio:#8b3fd9;--blood:#be123c;--gold:#e4dcf2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2e0f26 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font-family:"VT323",ui-monospace,Menlo,monospace;font-size:21px;line-height:1.35;min-height:100vh}
+h1,h2{font-family:"Cinzel",Georgia,serif;letter-spacing:.06em;margin:0}
+main{max-width:640px;margin:0 auto;padding:24px 18px 80px}
+a{color:var(--gold)}
+.back{display:inline-block;color:var(--dim);text-decoration:none;margin-bottom:6px}
+header{text-align:center;padding:6px 0 4px}
+h1{font-size:clamp(26px,6.5vw,40px);text-shadow:0 0 22px var(--vio)}
+.sub{color:var(--dim);margin:10px auto 0;max-width:30em}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#0b0710ee;border:1px solid var(--line);padding:8px 12px;margin:18px 0;display:flex;gap:12px;align-items:center}
+.bar{flex:1;height:12px;border:1px solid var(--line);background:#000}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vio),var(--blood));transition:width .4s}
+.q{border:1px solid var(--line);background:var(--panel);padding:16px 16px 14px;margin:16px 0}
+.q.latest{padding-top:34px;border-radius:90px 90px 6px 6px/64px 64px 6px 6px;box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--line),0 0 26px #8b3fd933}
+.q.fin{border-color:var(--gold);box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--gold),0 0 30px #e4dcf233}
+.q.done .n::after{content:" ✓";color:var(--vio)}
+.n{color:var(--dim);margin-bottom:4px}
+.t{font-family:"Cinzel",Georgia,serif;font-size:18px;line-height:1.65;margin:0 0 12px}
+textarea{display:block;width:100%;min-height:110px;resize:vertical;background:#0b0710;color:var(--ink);border:1px solid var(--line);padding:10px;font:inherit;line-height:1.3}
+textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;color:var(--dim)}
+.send{font:inherit;color:var(--ink);background:none;border:1px solid var(--vio);padding:2px 12px;text-decoration:none;cursor:pointer}
+.door[hidden]{display:none}
+.send[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.door{display:block;text-align:center;margin-top:14px;font-family:"Cinzel",Georgia,serif;font-size:20px;color:var(--gold);border:1px solid var(--gold);padding:10px;text-decoration:none;background:#1a0f22}
+.note,.lock{text-align:center;color:var(--dim);margin:24px 0}
+.lock{border:1px dashed var(--line);padding:30px 16px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" id="back" href="index.html">← Back to the adventure</a>
+<header>
+  <h1>Sixty-Seven Questions</h1>
+  <p class="sub">Because I’m curious about you. There are no right answers, and you can skip any of them. Whatever you write stays on this phone, and you choose what to send me.</p>
+</header>
+<div class="hud"><span id="count">0 / 67</span><div class="bar"><i id="fill"></i></div></div>
+<div id="list"></div>
+<p class="note" id="note"></p>
+</main>
+<script>
+const CONFIG={
+  wa:"12424321512",          // your WhatsApp number (digits only)
+  start:[2026,11,26],        // first day: Dec 26, 2026 (month is 0-based)
+  days:38,                   // Dec 26 to Feb 1
+  perDay:66,                 // questions 1-66 spread across those days; question 67 opens Feb 2
+  gift:"birthday.html"       // the door that shows after question 67 is answered
+};
+const Q=[
+"What’s something you’ve loved for years that you never get tired of?",
+"Describe a moment this year that you want to keep forever.",
+"What’s a song, show, or game that feels like home to you, and why?",
+"What do you make, draw, or create when nobody’s watching?",
+"Who’s someone that made you feel understood, and what did they do?",
+"What are you ready to leave behind in this year?",
+"What’s one thing you want more of in the year ahead?",
+"What’s something you’re good at that you don’t give yourself credit for?",
+"What does a perfect, ordinary day look like for you?",
+"What’s a small thing that makes you feel safe?",
+"What do you believe that most people around you would disagree with?",
+"What’s a rule you live by that you never explained to anyone?",
+"Which version of yourself do you miss the most?",
+"What does your art say about you that you can’t put into words?",
+"When did you last feel completely like yourself?",
+"What’s something you’re afraid people will find out about you, and would it actually be bad?",
+"Rate this week out of 10, but the answer can only be six or seven. What’s the story behind the number?",
+"Who in your life do you think about more than you tell them?",
+"What’s a thing you do to cope that you’re a little proud of?",
+"If your younger self could see you now, what would surprise them most?",
+"What’s something you’ve forgiven that you didn’t think you could?",
+"What do you wish people asked you more often?",
+"What’s a belief you used to hold that you let go of?",
+"What does home mean to you, and is it a place or a feeling?",
+"What’s something you do that no one else would understand the reason for?",
+"Which character or story made you feel less alone, and why that one?",
+"What’s the hardest thing about being the person you are?",
+"What’s something you’ve never been able to explain, but you hope someone gets?",
+"Is your inner world louder or quieter than the one people see? Describe the difference.",
+"What do you need more of right now that you haven’t asked anyone for?",
+"What’s a moment that changed how you see people?",
+"What do you protect most fiercely, and why?",
+"What’s something you’re still angry about that you haven’t told anyone?",
+"When you’re at your lowest, what actually helps?",
+"What’s something you’ve lost that you still carry with you?",
+"Who did you have to become to survive something, and do you still need them?",
+"What’s a kindness someone showed you that they probably don’t remember?",
+"What do you want to be remembered for, and what would you be fine with people forgetting?",
+"What part of yourself did you hide for a long time, and what changed?",
+"What’s something you love that others find strange, and how does it feel to love it anyway?",
+"What’s the loneliest you’ve ever felt, and what was around you at the time?",
+"What do you admire in other people that you wish you had more of?",
+"What do you think you’re meant to do, even if you’re not doing it yet?",
+"What’s the difference between who people think you are and who you really are?",
+"What’s a fear you’ve outgrown, and what’s one you haven’t?",
+"What would you do tomorrow if you knew nobody would judge you for it?",
+"What’s something about love you learned the hard way?",
+"When do you feel most powerful?",
+"What does being seen mean to you?",
+"What’s a promise you made to yourself that you intend to keep?",
+"What are you most looking forward to in the year ahead?",
+"What’s something you want to create that you haven’t started yet?",
+"What would you tell someone who’s exactly where you were a year ago?",
+"What’s a place that feels like it’s waiting for you?",
+"What do you want your life to feel like, not just look like?",
+"Who do you want to become more like?",
+"What are you proud of that no one has congratulated you for?",
+"What are you holding onto that you’re ready to put down?",
+"What would you do with a full year and no obligations?",
+"What do you hope people say about you when you’re not in the room?",
+"What does your art want to become?",
+"What’s a dream you almost gave up on, and what kept it alive?",
+"What’s something you deserve that you don’t fully believe yet?",
+"Who are you becoming?",
+"What do you want to carry into the next chapter?",
+"What do you wish someone understood about you without you having to say it?",
+"Sixty-seven questions, because someone wanted to know you that well. How does it feel to be asked?"
+];
+const TOTAL=Q.length; // 67
+const KEY="venus-q-v1", H=location.hash;
+let S={a:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+if(!S.a)S.a={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const $=id=>document.getElementById(id);
+
+// Preview: questions.html#day10 pretends it is day 10 (Dec 26 = day 0); questions.html#all opens everything.
+function dayIndex(){
+  const m=H.match(/^#day(-?\d+)$/);if(m)return +m[1];
+  const n=new Date(),a=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),b=Date.UTC(...CONFIG.start);
+  return Math.round((a-b)/864e5);
+}
+function unlockedCount(d){
+  if(H==="#all"||d>=CONFIG.days)return TOTAL;
+  if(d<0)return 0;
+  return Math.floor(CONFIG.perDay*(d+1)/CONFIG.days);
+}
+const D=dayIndex(), U=unlockedCount(D);
+const has=n=>((S.a[n]||"").trim().length>0);
+const answered=()=>Q.reduce((c,_,i)=>c+(has(i+1)?1:0),0);
+const waLink=n=>"https://wa.me/"+CONFIG.wa+"?text="+encodeURIComponent("Question "+n+": "+Q[n-1]+"\n\nMy answer: "+(S.a[n]||"").trim());
+
+function refresh(){
+  const x=answered();
+  $("count").textContent=x+" / "+TOTAL;
+  $("fill").style.width=(x/TOTAL*100)+"%";
+}
+function card(n,latest){
+  const q=document.createElement("section");
+  q.className="q"+(latest?" latest":"")+(n===TOTAL?" fin":"");
+  const num=document.createElement("div");num.className="n";num.textContent="Question "+n;
+  const t=document.createElement("p");t.className="t";t.textContent=Q[n-1];
+  const ta=document.createElement("textarea");
+  ta.id="a"+n;ta.value=S.a[n]||"";ta.setAttribute("aria-label","Your answer to question "+n);
+  ta.placeholder="Write whatever comes to mind…";
+  const row=document.createElement("div");row.className="row";
+  const st=document.createElement("span");
+  const send=document.createElement("a");send.className="send";send.target="_blank";send.rel="noopener";send.textContent="Send to Hiram";
+  row.append(st,send);
+  q.append(num,t,ta,row);
+  let door=null;
+  if(n===TOTAL){door=document.createElement("a");door.className="door";door.href=CONFIG.gift;door.textContent="Your gift is waiting. Open the door.";q.append(door);}
+  const sync=()=>{
+    const on=has(n);
+    q.classList.toggle("done",on);
+    send.setAttribute("aria-disabled",on?"false":"true");
+    if(on)send.href=waLink(n);else send.removeAttribute("href");
+    if(door)door.hidden=!on;
+    st.textContent=on?"Saved on this phone":"Optional. Skip it if you like.";
+  };
+  sync();
+  let tm;
+  ta.addEventListener("input",()=>{
+    S.a[n]=ta.value;sync();clearTimeout(tm);
+    tm=setTimeout(()=>{if(!save())st.textContent="Couldn’t save on this phone";refresh();},400);
+  });
+  return q;
+}
+function build(){
+  const list=$("list");
+  if(U===0){
+    list.innerHTML="";
+    const l=document.createElement("div");l.className="lock";
+    l.textContent="The first question opens on December 26. Come back then.";
+    list.append(l);
+  }else{
+    for(let n=U;n>=1;n--)list.append(card(n,n===U&&U<TOTAL));
+  }
+  $("note").textContent=U===0?"":(U<TOTAL?"New questions unlock every day. Missed ones stay open.":"That’s all sixty-seven. Thank you for answering.");
+  refresh();
+}
+build();
+</script>
+</body>
+</html>
