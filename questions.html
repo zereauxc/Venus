@@ -45,7 +45,7 @@ textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid va
 <a class="back" id="back" href="index.html">← Back to the adventure</a>
 <header>
   <h1>Sixty-Seven Questions</h1>
-  <p class="sub">I'm still curious about you. Can we talk some more? I want to hear your story.</p>
+  <p class="sub">I’m still curious about you. Can we talk some more? I want to hear your story.</p>
 </header>
 <div class="hud"><span id="count">0 / 67</span><div class="bar"><i id="fill"></i></div></div>
 <div id="list"></div>
@@ -130,9 +130,9 @@ const Q=[
 ];
 const TOTAL=Q.length; // 67
 const KEY="venus-q-v1", H=location.hash;
-let S={a:{}};
+let S={a:{},sent:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
-if(!S.a)S.a={};
+if(!S.a)S.a={};if(!S.sent)S.sent={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const $=id=>document.getElementById(id);
 
@@ -149,12 +149,13 @@ function unlockedCount(d){
 }
 const D=dayIndex(), U=unlockedCount(D);
 const has=n=>((S.a[n]||"").trim().length>0);
-const answered=()=>Q.reduce((c,_,i)=>c+(has(i+1)?1:0),0);
+const isSent=n=>!!S.sent[n];
+const answered=()=>Q.reduce((c,_,i)=>c+(isSent(i+1)?1:0),0);
 const waLink=n=>"https://wa.me/"+CONFIG.wa+"?text="+encodeURIComponent("Question "+n+": "+Q[n-1]+"\n\nMy answer: "+(S.a[n]||"").trim());
 
 function refresh(){
   const x=answered();
-  $("count").textContent=x+" / "+TOTAL;
+  $("count").textContent=x+" / "+TOTAL+" sent";
   $("fill").style.width=(x/TOTAL*100)+"%";
 }
 function card(n,latest){
@@ -168,17 +169,19 @@ function card(n,latest){
   const row=document.createElement("div");row.className="row";
   const st=document.createElement("span");
   const send=document.createElement("a");send.className="send";send.target="_blank";send.rel="noopener";send.textContent="Send to Hiram";
+  send.addEventListener("click",()=>{if(!has(n))return;S.sent[n]=Date.now();save();sync();refresh();});
   row.append(st,send);
   q.append(num,t,ta,row);
   let door=null;
   if(n===TOTAL){door=document.createElement("a");door.className="door";door.href=CONFIG.gift;door.textContent="Your gift is waiting. Open the door.";q.append(door);}
   const sync=()=>{
-    const on=has(n);
-    q.classList.toggle("done",on);
+    const on=has(n),sent=isSent(n);
+    q.classList.toggle("done",sent);
     send.setAttribute("aria-disabled",on?"false":"true");
     if(on)send.href=waLink(n);else send.removeAttribute("href");
-    if(door)door.hidden=!on;
-    st.textContent=on?"Saved on this phone":"Optional. Skip it if you like.";
+    send.textContent=sent?"Sent ✓ Send again":"Send to Hiram";
+    if(door)door.hidden=!sent;
+    st.textContent=sent?"Sent to Hiram":(on?"Draft saved. Tap send when you’re ready.":"Write your answer, then send it to me.");
   };
   sync();
   let tm;
