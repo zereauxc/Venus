@@ -23,7 +23,9 @@ button:focus-visible,a:focus-visible,#env:focus-visible{outline:2px solid #fff;o
 /* envelope */
 #env{position:relative;width:min(86vw,400px);aspect-ratio:3/2;perspective:900px;cursor:pointer;border:0;background:none;padding:0;transform:none}
 .tilt{position:absolute;inset:0;perspective:700px;transform:rotateX(13deg) rotateY(19deg) rotateZ(-7deg);animation:float 6.5s ease-in-out infinite}
-.tilt>*{position:absolute}
+.tilt>*,.wr>*{position:absolute}
+.wr{inset:0}.w1{z-index:1}.w3{z-index:3}.w4{z-index:4}
+.tearedge{inset:0;z-index:4;background:linear-gradient(#f3eadb,#c9b49a);clip-path:polygon(0 0,0 0,0 0)}
 @keyframes float{0%,100%{transform:translateY(0) rotateX(13deg) rotateY(19deg) rotateZ(-7deg)}50%{transform:translateY(-11px) rotateX(10deg) rotateY(15deg) rotateZ(-5deg)}}
 .back{inset:0;background:linear-gradient(#240509,#12030a);border:1px solid #5a0e17;z-index:1}
 .paper{left:7%;right:7%;top:9%;bottom:9%;background:repeating-linear-gradient(#efe4d6 0 21px,#d9c9b6 21px 22px);z-index:2;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -32,11 +34,9 @@ button:focus-visible,a:focus-visible,#env:focus-visible{outline:2px solid #fff;o
 .seal{left:50%;top:60%;width:84px;height:84px;margin:-42px 0 0 -42px;z-index:5;filter:drop-shadow(0 4px 5px #0009)}
 .seal i{position:absolute;inset:0;transition:transform .55s ease-in,opacity .55s}
 .seal svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-.seal .l{clip-path:polygon(0 0,52% 0,47% 100%,0 100%)}
-.seal .r{clip-path:polygon(52% 0,100% 0,100% 100%,47% 100%)}
-.open .seal .l{transform:translate(-26px,70px) rotate(-24deg);opacity:0}
-.open .seal .r{transform:translate(26px,70px) rotate(24deg);opacity:0}
-.open .flap{transform:rotateX(180deg);z-index:1}
+.peel .seal{transform-origin:0 55%;animation:peel .95s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes peel{0%{transform:none;opacity:1}30%{transform:rotateY(-38deg) translateZ(6px)}60%{transform:rotateY(-82deg) translate(-6px,-12px) translateZ(26px);opacity:1}100%{transform:rotateY(-120deg) translate(-46px,80px) rotate(-16deg);opacity:0}}
+.sc{position:absolute;display:block}
 .lift .paper{transform:translateY(-64%)}
 .gone{opacity:0;transform:translateY(40px);transition:opacity .6s,transform .6s}
 /* slash + flash */
@@ -70,7 +70,7 @@ button:focus-visible,a:focus-visible,#env:focus-visible{outline:2px solid #fff;o
 @keyframes blink{50%{opacity:.3}}
 #end{display:none;text-align:center;margin:10px 0 30px;gap:14px;flex-wrap:wrap;justify-content:center}
 #end.on{display:flex}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.peel .seal{opacity:0}}
 </style>
 </head>
 <body>
@@ -79,8 +79,8 @@ button:focus-visible,a:focus-visible,#env:focus-visible{outline:2px solid #fff;o
 <main class="stage" id="stage">
   <h1 id="title">A Letter</h1>
   <button id="env" aria-label="Open the letter">
-    <span class="tilt"><span class="back"></span><span class="paper"></span><span class="pocket"></span><span class="flap"></span>
-    <span class="seal"><i class="l"><svg viewBox="-2 -2 62 62" aria-hidden="true"><use href="#sealart"/></svg></i><i class="r"><svg viewBox="-2 -2 62 62" aria-hidden="true"><use href="#sealart"/></svg></i></span></span>
+    <span class="tilt" id="tilt"><span class="wr w1"><span class="back"></span></span><span class="paper"></span><span class="wr w3"><span class="pocket"></span></span><span class="wr w4"><span class="flap"></span></span><span class="tearedge"></span>
+    <span class="seal"><i class="l"><svg viewBox="-2 -2 62 62" aria-hidden="true"><use href="#sealart"/></svg></i></span></span>
   </button>
   <p id="msg">Tap the seal.</p>
 </main>
@@ -131,28 +131,47 @@ function hit(x,y){
   sl.style.left=x==null?"50%":x+"px";sl.style.top=y==null?"50%":y+"px";
   kick($("flash"),"go",600);kick(sl,"go",400);
 }
-function sealPoint(){const r=document.querySelector(".seal").getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];}
-// sparks along the slash line, then lily petals drifting down from the seal
-function burst(x,y){
+function sparks(x,y,n){
   if(REDUCED)return;
-  const fx=$("fx"),ang=-24*Math.PI/180;
-  for(let i=0;i<44;i++){
+  const fx=$("fx");
+  for(let i=0;i<n;i++){
     const el=document.createElement("i");el.className="sp";
     if(typeof el.animate!=="function")return;
-    el.style.width=(10+Math.random()*16)+"px";
+    el.style.width=(8+Math.random()*14)+"px";
     el.style.background=["#fff","#ff8a95","#ff2e44","#ffd2d6"][i%4];
     el.style.boxShadow="0 0 6px #ff2e44";
     el.style.left=x+"px";el.style.top=y+"px";
-    const dir=(Math.random()<.5?0:Math.PI)+ang+(Math.random()-.5)*.9,dist=90+Math.random()*260;
+    const dir=-Math.PI/2+(Math.random()-.5)*2.4,dist=50+Math.random()*190;
     fx.appendChild(el);
     const a=el.animate([
       {transform:`translate(-50%,-50%) rotate(${dir}rad) translateX(0) scaleX(1)`,opacity:1},
       {transform:`translate(-50%,-50%) rotate(${dir}rad) translateX(${dist}px) scaleX(.15)`,opacity:0}
-    ],{duration:450+Math.random()*500,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});
+    ],{duration:400+Math.random()*500,easing:"cubic-bezier(.1,.7,.3,1)",fill:"forwards"});
     a.onfinish=()=>el.remove();
   }
-  for(let i=0;i<16;i++){
+}
+function scrap(x,y){
+  if(REDUCED)return;
+  const el=document.createElement("i");el.className="sc";
+  if(typeof el.animate!=="function")return;
+  el.style.width=(8+Math.random()*9)+"px";el.style.height=(5+Math.random()*5)+"px";
+  el.style.background=["#3a0a12","#5a0e17","#e9dfd0"][Math.floor(Math.random()*3)];
+  el.style.clipPath="polygon(0 25%,55% 0,100% 40%,80% 100%,10% 85%)";
+  el.style.left=x+"px";el.style.top=y+"px";
+  $("fx").appendChild(el);
+  const rot=(Math.random()-.5)*720,dx=(Math.random()-.3)*90;
+  const a=el.animate([
+    {transform:"translate(-50%,-50%) rotate(0deg)",opacity:1},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${140+Math.random()*180}px)) rotate(${rot}deg)`,opacity:0}
+  ],{duration:700+Math.random()*600,easing:"cubic-bezier(.3,.1,.6,1)",fill:"forwards"});
+  a.onfinish=()=>el.remove();
+}
+function petals(x,y,n){
+  if(REDUCED)return;
+  const fx=$("fx");
+  for(let i=0;i<n;i++){
     const el=document.createElement("span");el.className="pt";
+    if(typeof el.animate!=="function")return;
     el.innerHTML='<svg viewBox="0 0 12 24" width="12" height="24" aria-hidden="true"><path d="M6 0 C12 8 12 18 6 24 C0 18 0 8 6 0Z" fill="#efe6ee" stroke="#7a5a76" stroke-width=".7"/><path d="M6 4 V20" stroke="#c8b3c6" stroke-width=".5" fill="none"/></svg>';
     el.style.left=x+"px";el.style.top=y+"px";
     const sc=.8+Math.random()*.9,r0=Math.random()*360,dx=(Math.random()-.5)*340,rise=-(30+Math.random()*80),fall=240+Math.random()*340,sway=(Math.random()-.5)*120;
@@ -165,16 +184,45 @@ function burst(x,y){
     a.onfinish=()=>el.remove();
   }
 }
-
+// the top edge of the envelope rips open from left to right along a jagged line
+const NSEG=26,TY=15,JIT=Array.from({length:NSEG+1},()=>Math.random()*3.4-1.7);
+function tearPoly(p){
+  const f=p*100,top=[];
+  for(let i=0;i<=NSEG;i++){const x=i/NSEG*100;if(x<=f)top.push([x,TY+JIT[i]]);}
+  top.push([f,TY+JIT[Math.min(NSEG,Math.round(p*NSEG))]]);
+  const pt=([x,y],d)=>x.toFixed(2)+"% "+(y+(d||0)).toFixed(2)+"%";
+  const keep=["0% 100%",...top.map(q=>pt(q)),f.toFixed(2)+"% 0%","100% 0%","100% 100%"];
+  const band=top.map(q=>pt(q)).concat(top.slice().reverse().map(q=>pt(q,2.6)));
+  return["polygon("+keep.join(",")+")","polygon("+band.join(",")+")"];
+}
+function tear(){
+  return new Promise(res=>{
+    const wr=[...document.querySelectorAll(".wr")],edge=document.querySelector(".tearedge"),tl=$("tilt");
+    const dur=REDUCED?1:1150,t0=performance.now();let last=0;
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur),p=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      const[clip,band]=tearPoly(p);
+      wr.forEach(w=>{w.style.clipPath=clip;});edge.style.clipPath=band;
+      if(!REDUCED&&k<1&&now-last>70){
+        last=now;const r=tl.getBoundingClientRect(),x=r.left+r.width*p,y=r.top+r.height*.14;
+        sparks(x,y,3);scrap(x,y);
+      }
+      if(k<1)requestAnimationFrame(step);else res();
+    };
+    requestAnimationFrame(step);
+  });
+}
 $("env").addEventListener("click",async()=>{
   if(phase!=="sealed")return;
   if(locked){shake();$("msg").textContent="Not yet. Come back on January 1st.";return;}
   phase="opening";$("msg").textContent="";
   const env=$("env");
-  const[sx,sy]=sealPoint();
-  hit(sx,sy);burst(sx,sy);shake();
-  await sleep(380);env.classList.add("open");
-  await sleep(750);env.classList.add("lift");
+  env.classList.add("peel");           // the seal peels off the paper
+  await sleep(650);
+  await tear();                        // then the top rips open, left to right
+  const t=$("tilt").getBoundingClientRect();
+  hit();shake();petals(t.left+t.width/2,t.top+t.height*.16,18);
+  await sleep(250);env.classList.add("lift");
   await sleep(950);
   $("stage").classList.add("gone");
   await sleep(550);
