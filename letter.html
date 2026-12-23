@@ -271,12 +271,34 @@ function addPara(text,cls){
   const p=document.createElement("p");p.className=cls||"";
   text.split(/\s+/).forEach((w,i,all)=>{
     const sp=document.createElement("span");sp.className="w";sp.textContent=w;
-    sp.style.animationDelay=Math.min(i*55,2400)+"ms";
+    sp.style.animationDelay=(350+Math.min(i*55,2400))+"ms";
     p.append(sp);if(i<all.length-1)p.append(" ");
   });
+  const sh=$("sheet"),h0=sh.offsetHeight;
   $("paras").appendChild(p);
-  dress();
-  if(!REDUCED)p.scrollIntoView({behavior:"smooth",block:"end"});
+  sh.style.transition="none";sh.style.height="auto";
+  const h1=sh.offsetHeight;
+  growTo(h0,h1);
+}
+// the sheet slowly stretches to make room, and the page follows its bottom edge
+let gid=0;
+function growTo(h0,h1){
+  const sh=$("sheet"),id=++gid;
+  if(REDUCED||!h0||h1<=h0){sh.style.transition="";sh.style.height="";dress();return;}
+  sh.style.height=h0+"px";
+  void sh.offsetHeight;
+  sh.style.transition="height .9s cubic-bezier(.3,.7,.2,1)";
+  sh.style.height=h1+"px";
+  const t0=performance.now();
+  const loop=now=>{
+    if(id!==gid)return;
+    dress();
+    const over=sh.getBoundingClientRect().bottom-(innerHeight-120);
+    if(over>0)$("read").scrollTop+=Math.min(over,28);
+    if(now-t0<950)requestAnimationFrame(loop);
+    else{sh.style.transition="";sh.style.height="";dress();}
+  };
+  requestAnimationFrame(loop);
 }
 // ragged, burnt outline that follows the sheet as it grows
 function dress(){
@@ -303,10 +325,10 @@ $("read").addEventListener("click",e=>{
     addPara(LETTER.paragraphs[idx]);idx++;
     hit();setRank(idx,total,false);
   }else{
+    $("end").classList.add("on");
     addPara("— "+LETTER.from,"sig");idx++;
     hit();shake();setRank(total,total,true);
-    $("hint").style.display="none";$("end").classList.add("on");phase="done";
-    $("end").scrollIntoView&&setTimeout(()=>{if(!REDUCED)$("end").scrollIntoView({behavior:"smooth",block:"end"})},700);
+    $("hint").style.display="none";phase="done";
   }
 });
 $("again").addEventListener("click",()=>{
